@@ -268,6 +268,21 @@ button{font:inherit;cursor:pointer;color:inherit}
 @media (max-width:760px){
   .choices{--choices-h:130px}
 }
+/* ---------- Value line removed: nav sits beside the step chips ---------- */
+.sh-steps{display:flex;align-items:center;border-bottom:1px solid var(--rule)}
+.sh-steps .chips-row{flex:1;min-width:0;border-bottom:0}
+.row-nav{flex:none;display:flex;align-items:center;gap:8px;padding:0 var(--gutter) 0 12px}
+.row-nav .nav-btn--solid{max-width:230px}
+.chip__v{font-weight:600;text-transform:none;letter-spacing:0;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.chip__v:empty{display:none}
+.chip__v::before{content:"\00b7";margin-right:6px;opacity:.55}
+.chip__v.is-preview{opacity:.6}
+.sh-meta .link-btn{padding:4px 2px;font-size:13px}
+.sh-body{padding-top:4px}
+@media (max-width:760px){
+  .sh-steps{flex-wrap:wrap}
+  .row-nav{width:100%;justify-content:flex-end;padding:0 var(--gutter) 8px}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:1ms!important;animation-duration:1ms!important}
 }
@@ -318,20 +333,18 @@ button{font:inherit;cursor:pointer;color:inherit}
           <button class="sec" role="tab" data-sec="color">Colors <span class="sec__count"></span></button>
           <button class="sec" role="tab" data-sec="personalize">Personalize <span class="sec__count"></span></button>
         </div>
-        <div class="sh-meta"><span class="meter"><i class="js-meter"></i></span><span class="js-meter-txt"></span>
+        <div class="sh-meta"><button class="link-btn js-missing" hidden></button><span class="meter"><i class="js-meter"></i></span><span class="js-meter-txt"></span>
           <button class="icon-btn js-close" aria-label="Close"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
       </div>
-      <div class="chips-row"><div class="chips js-chips" role="tablist" aria-label="Steps"></div></div>
-      <div class="sh-body">
-        <div class="line">
-          <p class="line__v js-value"></p>
-          <div class="line__nav">
-            <button class="link-btn js-missing" hidden></button>
-            <span class="step-n js-step-n"></span>
-            <button class="nav-btn nav-btn--ghost js-back"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
-            <button class="nav-btn nav-btn--solid js-next"><span class="js-next-txt">Next</span><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </div>
+      <div class="sh-steps">
+        <div class="chips-row"><div class="chips js-chips" role="tablist" aria-label="Steps"></div></div>
+        <div class="row-nav">
+          <span class="step-n js-step-n"></span>
+          <button class="nav-btn nav-btn--ghost js-back"><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+          <button class="nav-btn nav-btn--solid js-next"><span class="js-next-txt">Next</span><svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
+      </div>
+      <div class="sh-body">
         <div class="choices"><div class="choices__in js-body"></div></div>
       </div>
     </section>
@@ -382,7 +395,7 @@ function missing() { return STEPS.filter(function (s) { return status(s) === 'mi
 
 /* ---------- DOM ---------- */
 var canvas = $('.canvas'), views = $('.views'), viewEls = $$('.view'), railBtns = $$('.view-rail__btn'), preview = $('.preview-all');
-var chipsEl = $('.js-chips'), chipsRow = $('.chips-row'), bodyEl = $('.js-body'), valueEl = $('.js-value');
+var chipsEl = $('.js-chips'), chipsRow = $('.chips-row'), bodyEl = $('.js-body');
 var backBtn = $('.js-back'), nextBtn = $('.js-next'), nextTxt = $('.js-next-txt'), missBtn = $('.js-missing'), stepN = $('.js-step-n');
 var secBtns = $$('.sec'), ctls = $$('.ctl');
 var cur = -1, focusI = null, chipSec = null;
@@ -409,7 +422,7 @@ function buildChips(sec) {
     if (s.sec !== sec) return;
     var b = document.createElement('button');
     b.className = 'chip'; b.setAttribute('role', 'tab'); b.dataset.i = i; b.dataset.kind = s.kind === 'color' ? 'color' : 'flag';
-    b.innerHTML = '<span class="chip__st"></span>' + esc(s.label);
+    b.innerHTML = '<span class="chip__st"></span>' + esc(s.label) + '<span class="chip__v"></span>';
     b.addEventListener('click', function () { go(i); });
     chipsEl.appendChild(b);
   });
@@ -457,15 +470,17 @@ function paintStatus(justSet) {
 
 /* ---------- Value line ---------- */
 function renderValue(peek) {
-  var s = STEPS[cur], label = s.kind === 'color' ? 'Color:' : s.label + ':', v = null;
-  if (peek != null) { valueEl.innerHTML = esc(label) + '<strong class="is-preview">' + esc(peek) + '</strong>'; return; }
+  var s = STEPS[cur], v = null;
   if (s.kind === 'color') v = state.colors[s.part] == null ? null : SWATCHES[state.colors[s.part]];
   else if (s.kind === 'webtype') v = state.web;
   else if (s.kind === 'feel') v = state.feel;
   else if (s.kind === 'thumb') { var em = state.emb[s.key]; v = em.text ? '“' + em.text + '” · ' + (em.font === 'script' ? 'Script' : 'Block') + ' · ' + THREADS[em.thread][0] : null; }
   else if (s.kind === 'note') v = state.notes[s.key] ? state.notes[s.key].length + ' characters' : null;
-  valueEl.innerHTML = s.kind === 'color' ? esc(s.label) + ' <span style="color:var(--muted)">·</span> ' + label : esc(label);
-  valueEl.innerHTML += v != null ? '<strong>' + esc(v) + '</strong>' : (s.optional ? '<span class="opt-t">Optional</span>' : '<span class="miss">Not set</span>');
+  $$('.chip__v', chipsEl).forEach(function (el) { el.textContent = ''; el.classList.remove('is-preview'); });
+  var el = $('.chip[data-i="' + cur + '"] .chip__v', chipsEl);
+  if (!el) return;
+  el.textContent = peek != null ? peek : (v != null ? v : '');
+  el.classList.toggle('is-preview', peek != null);
 }
 
 /* ---------- Choices per step ---------- */
@@ -506,7 +521,7 @@ var RENDER = {
       count.textContent = v.length + '/12'; count.classList.toggle('is-max', v.length >= 12);
       prev.dataset.font = e.font; txt.textContent = v || 'Preview'; txt.classList.toggle('is-placeholder', !v); txt.style.color = THREADS[c][1];
       ths.forEach(function (b, i) { b.classList.toggle('is-selected', i === e.thread); b.setAttribute('aria-checked', i === e.thread ? 'true' : 'false'); });
-      if (peek != null && peek !== e.thread) valueEl.innerHTML = 'Thread:<strong class="is-preview">' + THREADS[peek][0] + '</strong>'; else renderValue();
+      if (peek != null && peek !== e.thread) renderValue(THREADS[peek][0]); else renderValue();
     }
     input.addEventListener('input', function () { var was = !!e.text; e.text = input.value; paint(); paintStatus(!was && !!e.text); });
     $$('input[name="emb-font"]', bodyEl).forEach(function (r) { r.addEventListener('change', function () { e.font = r.value; paint(); }); });
