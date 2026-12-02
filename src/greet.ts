@@ -1,0 +1,5 @@
+/** Example module. Replace with real project code. */
+export function greet(name: string): string {
+  const trimmed = name.trim();
+  return `Hello, ${trimmed === '' ? 'world' : trimmed}!`;
+}
