@@ -2,3 +2,6 @@ dist/
 coverage/
 node_modules/
 package-lock.json
+
+# Design export, kept exactly as delivered
+public/index.html
