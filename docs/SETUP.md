@@ -18,7 +18,7 @@ Change any of these before you start. Each one is isolated to a few files, liste
 | Formatter         | Prettier                                    | `.prettierrc.json`                       |
 | Tests             | Vitest                                      | `vitest.config.ts`, `tests/`             |
 | Build             | `tsc` to `dist/`                            | `tsconfig.build.json`                    |
-| Project shape     | Single package, CLI-style entry point       | `src/index.ts`                           |
+| Project shape     | Single package, web server on localhost     | `src/index.ts`                           |
 | Default branch    | `main`                                      | Step 3                                   |
 | Commit convention | Conventional Commits                        | `CONTRIBUTING.md`                        |
 | CI                | GitHub Actions, one job                     | `.github/workflows/ci.yml`               |
@@ -98,9 +98,11 @@ starter app has no runtime dependencies.
 ├── .vscode/                   shared editor settings and extensions
 ├── docs/SETUP.md              this guide
 ├── src/
-│   ├── index.ts               entry point
+│   ├── index.ts               entry point, starts the server on port 3000
+│   ├── server.ts              HTTP routes: / and /api/greet
 │   └── greet.ts               example module (replace)
-├── tests/greet.test.ts        example test (replace)
+├── public/index.html          the web page (edit and refresh to see changes)
+├── tests/                     greet and server tests (replace)
 ├── eslint.config.js
 ├── .prettierrc.json / .prettierignore
 ├── tsconfig.json              type-checking (src + tests), no output
@@ -189,7 +191,7 @@ alone.
 
 ```bash
 npm install            # install dependencies (use `npm ci` for a clean, lockfile-exact install)
-npm run dev -- Ada     # run from source with auto-reload, prints "Hello, Ada!"
+npm run dev            # serve http://localhost:3000 from source, restarting on change
 npm test               # run tests once (`npm run test:watch` to keep watching)
 npm run lint           # lint (`npm run lint:fix` to auto-fix)
 npm run format         # format all files

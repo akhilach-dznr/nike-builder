@@ -11,14 +11,14 @@ TODO: one or two sentences on what this project does and who it is for.
 
 ```bash
 npm install
-npm run dev          # run src/index.ts with auto-reload
+npm run dev          # serve http://localhost:3000, restarting on change
 ```
 
 ## Scripts
 
 | Command             | What it does                                       |
 | ------------------- | -------------------------------------------------- |
-| `npm run dev`       | Run from source, restarting on change              |
+| `npm run dev`       | Serve the page from source, restarting on change   |
 | `npm run build`     | Compile `src/` to `dist/`                          |
 | `npm start`         | Run the compiled build                             |
 | `npm test`          | Run the test suite once (Vitest)                   |
@@ -30,7 +30,8 @@ npm run dev          # run src/index.ts with auto-reload
 ## Project layout
 
 ```
-src/        application code (entry point: src/index.ts)
+src/        server code (entry point: src/index.ts, routes in src/server.ts)
+public/     the web page served at /
 tests/      Vitest tests (*.test.ts)
 docs/       project documentation, including SETUP.md
 .github/    CI workflow
