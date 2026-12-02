@@ -239,6 +239,35 @@ button{font:inherit;cursor:pointer;color:inherit}
   .views.has-focus .view{flex-grow:.4}
   .views.has-focus .view.is-focus{flex-grow:2}
 }
+/* ---------- Compact editor, bigger glove preview ---------- */
+/* Editor: tighter rows so the sheet takes less height */
+.sh-head{padding:6px var(--gutter);gap:12px}
+.sec{height:34px;padding:0 12px;font-size:15px}
+.icon-btn{width:32px;height:32px}
+.chips{gap:8px;padding:7px var(--gutter)}
+.chip{height:30px;padding:0 12px 0 6px;font-size:13px}
+.chip__st{width:18px;height:18px}
+.sh-body{padding:8px var(--gutter) 10px}
+.line{padding-bottom:8px}
+.line__v{font-size:15px}
+.nav-btn{height:32px;padding:0 12px;font-size:13px}
+.choices{height:var(--choices-h,80px);padding-top:8px}
+.swatch{width:38px;height:38px}
+.swatch img{width:30px;height:30px}
+.thread{width:34px;height:34px}
+.thread i{width:26px;height:26px}
+.emb{gap:8px}
+.field input{height:34px}
+.emb-preview{height:34px}
+.opt span{padding:7px 14px;font-size:13px}
+.notes{height:64px;padding:8px 12px}
+/* Preview: with the editor open, the selected view gets most of the width */
+.is-open .stage{padding-top:clamp(44px,4.5vh,56px);padding-bottom:6px}
+.is-open .views.has-focus .view{flex-grow:.45}
+.is-open .views.has-focus .view.is-focus{flex-grow:3}
+@media (max-width:760px){
+  .choices{--choices-h:130px}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:1ms!important;animation-duration:1ms!important}
 }
